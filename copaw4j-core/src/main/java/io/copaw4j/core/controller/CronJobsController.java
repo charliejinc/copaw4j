@@ -67,7 +67,7 @@ public class CronJobsController {
 
     @GetMapping("/{jobId}")
     public ResponseEntity<?> getCronJob(
-            @PathVariable String jobId,
+            @PathVariable("jobId") String jobId,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         String effectiveAgentId = agentId != null ? agentId : "default";
         List<CronJobSpec> jobs = loadCronJobs(effectiveAgentId);
@@ -122,7 +122,7 @@ public class CronJobsController {
 
     @PutMapping("/{jobId}")
     public ResponseEntity<?> replaceCronJob(
-            @PathVariable String jobId,
+            @PathVariable("jobId") String jobId,
             @RequestBody CronJobSpec spec,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         String effectiveAgentId = agentId != null ? agentId : "default";
@@ -156,7 +156,7 @@ public class CronJobsController {
 
     @DeleteMapping("/{jobId}")
     public ResponseEntity<?> deleteCronJob(
-            @PathVariable String jobId,
+            @PathVariable("jobId") String jobId,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         String effectiveAgentId = agentId != null ? agentId : "default";
         List<CronJobSpec> jobs = loadCronJobs(effectiveAgentId);
@@ -176,21 +176,21 @@ public class CronJobsController {
 
     @PostMapping("/{jobId}/pause")
     public ResponseEntity<?> pauseCronJob(
-            @PathVariable String jobId,
+            @PathVariable("jobId") String jobId,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         return toggleJobEnabled(agentId, jobId, false);
     }
 
     @PostMapping("/{jobId}/resume")
     public ResponseEntity<?> resumeCronJob(
-            @PathVariable String jobId,
+            @PathVariable("jobId") String jobId,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         return toggleJobEnabled(agentId, jobId, true);
     }
 
     @PostMapping("/{jobId}/run")
     public ResponseEntity<?> runCronJob(
-            @PathVariable String jobId,
+            @PathVariable("jobId") String jobId,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         String effectiveAgentId = agentId != null ? agentId : "default";
         log.info("Manually triggered cron job: {} for agent: {}", jobId, effectiveAgentId);
@@ -213,7 +213,7 @@ public class CronJobsController {
 
     @GetMapping("/{jobId}/state")
     public ResponseEntity<?> getCronJobState(
-            @PathVariable String jobId,
+            @PathVariable("jobId") String jobId,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         String effectiveAgentId = agentId != null ? agentId : "default";
 
@@ -229,19 +229,19 @@ public class CronJobsController {
             // 没有执行记录，检查是否应该调度
             if (job != null && job.enabled()) {
                 String nextRun = calculateNextRun(job.cronExpression(), job.timezone());
-                return ResponseEntity.ok(Map.of(
-                    "job_id", jobId,
-                    "state", "scheduled",
-                    "last_run", (String) null,
-                    "next_run", nextRun
-                ));
+                Map<String, Object> result = new HashMap<>();
+                result.put("job_id", jobId);
+                result.put("state", "scheduled");
+                result.put("last_run", null);
+                result.put("next_run", nextRun);
+                return ResponseEntity.ok(result);
             }
-            return ResponseEntity.ok(Map.of(
-                "job_id", jobId,
-                "state", "not_found",
-                "last_run", (String) null,
-                "next_run", (String) null
-            ));
+            Map<String, Object> result = new HashMap<>();
+            result.put("job_id", jobId);
+            result.put("state", "not_found");
+            result.put("last_run", null);
+            result.put("next_run", null);
+            return ResponseEntity.ok(result);
         }
 
         String nextRun = "idle";

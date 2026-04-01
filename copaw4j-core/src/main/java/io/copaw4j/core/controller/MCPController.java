@@ -53,7 +53,7 @@ public class MCPController {
 
     @GetMapping("/{clientKey}")
     public ResponseEntity<?> getMCPClient(
-            @PathVariable String clientKey,
+            @PathVariable("clientKey") String clientKey,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         String effectiveAgentId = agentId != null ? agentId : "default";
         List<MCPClientInfo> clients = loadMCPClients(effectiveAgentId);
@@ -90,7 +90,7 @@ public class MCPController {
 
     @PutMapping("/{clientKey}")
     public ResponseEntity<?> updateMCPClient(
-            @PathVariable String clientKey,
+            @PathVariable("clientKey") String clientKey,
             @RequestBody MCPClientUpdateRequest request,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         String effectiveAgentId = agentId != null ? agentId : "default";
@@ -125,7 +125,7 @@ public class MCPController {
 
     @PatchMapping("/{clientKey}/toggle")
     public ResponseEntity<?> toggleMCPClient(
-            @PathVariable String clientKey,
+            @PathVariable("clientKey") String clientKey,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         String effectiveAgentId = agentId != null ? agentId : "default";
         List<MCPClientInfo> clients = loadMCPClients(effectiveAgentId);
@@ -156,7 +156,7 @@ public class MCPController {
 
     @DeleteMapping("/{clientKey}")
     public ResponseEntity<?> deleteMCPClient(
-            @PathVariable String clientKey,
+            @PathVariable("clientKey") String clientKey,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         String effectiveAgentId = agentId != null ? agentId : "default";
         List<MCPClientInfo> clients = loadMCPClients(effectiveAgentId);

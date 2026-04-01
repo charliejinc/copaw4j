@@ -265,7 +265,7 @@ public class SkillsController {
 
     @PostMapping("/{skillName}/enable")
     public ResponseEntity<?> enableSkill(
-            @PathVariable String skillName,
+            @PathVariable("skillName") String skillName,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         try {
             String effectiveAgentId = agentId != null ? agentId : "default";
@@ -285,7 +285,7 @@ public class SkillsController {
 
     @PostMapping("/{skillName}/disable")
     public ResponseEntity<?> disableSkill(
-            @PathVariable String skillName,
+            @PathVariable("skillName") String skillName,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         try {
             String effectiveAgentId = agentId != null ? agentId : "default";
@@ -330,7 +330,7 @@ public class SkillsController {
 
     @DeleteMapping("/{skillName}")
     public ResponseEntity<?> deleteSkill(
-            @PathVariable String skillName,
+            @PathVariable("skillName") String skillName,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         try {
             String effectiveAgentId = agentId != null ? agentId : "default";
@@ -346,7 +346,7 @@ public class SkillsController {
     }
 
     @DeleteMapping("/pool/{skillName}")
-    public ResponseEntity<?> deletePoolSkill(@PathVariable String skillName) {
+    public ResponseEntity<?> deletePoolSkill(@PathVariable("skillName") String skillName) {
         try {
             Path skillFile = POOL_DIR.resolve(skillName + ".md");
             Files.deleteIfExists(skillFile);
@@ -495,7 +495,7 @@ public class SkillsController {
     }
 
     @GetMapping("/hub/install/status/{taskId}")
-    public ResponseEntity<?> getHubInstallStatus(@PathVariable String taskId) {
+    public ResponseEntity<?> getHubInstallStatus(@PathVariable("taskId") String taskId) {
         HubInstallTask task = hubInstallTasks.get(taskId);
         if (task == null) {
             return ResponseEntity.status(404).body(Map.of(
@@ -506,7 +506,7 @@ public class SkillsController {
     }
 
     @PostMapping("/hub/install/cancel/{taskId}")
-    public ResponseEntity<?> cancelHubInstall(@PathVariable String taskId) {
+    public ResponseEntity<?> cancelHubInstall(@PathVariable("taskId") String taskId) {
         HubInstallTask task = hubInstallTasks.get(taskId);
         if (task == null) {
             return ResponseEntity.status(404).body(Map.of(
@@ -556,7 +556,7 @@ public class SkillsController {
     }
 
     @PostMapping("/pool/{skillName}/update-builtin")
-    public ResponseEntity<Map<String, Object>> updatePoolBuiltin(@PathVariable String skillName) {
+    public ResponseEntity<Map<String, Object>> updatePoolBuiltin(@PathVariable("skillName") String skillName) {
         return ResponseEntity.ok(Map.of("updated", true));
     }
 
@@ -576,7 +576,7 @@ public class SkillsController {
 
     @GetMapping("/{skillName}/config")
     public ResponseEntity<Map<String, Object>> getSkillConfig(
-            @PathVariable String skillName,
+            @PathVariable("skillName") String skillName,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         try {
             String effectiveAgentId = agentId != null ? agentId : "default";
@@ -594,7 +594,7 @@ public class SkillsController {
 
     @PutMapping("/{skillName}/config")
     public ResponseEntity<Map<String, Object>> updateSkillConfig(
-            @PathVariable String skillName,
+            @PathVariable("skillName") String skillName,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId,
             @RequestBody Map<String, Object> body) {
         try {
@@ -614,7 +614,7 @@ public class SkillsController {
 
     @DeleteMapping("/{skillName}/config")
     public ResponseEntity<Map<String, Object>> deleteSkillConfig(
-            @PathVariable String skillName,
+            @PathVariable("skillName") String skillName,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         try {
             String effectiveAgentId = agentId != null ? agentId : "default";
@@ -628,7 +628,7 @@ public class SkillsController {
     }
 
     @GetMapping("/pool/{skillName}/config")
-    public ResponseEntity<Map<String, Object>> getPoolSkillConfig(@PathVariable String skillName) {
+    public ResponseEntity<Map<String, Object>> getPoolSkillConfig(@PathVariable("skillName") String skillName) {
         try {
             Path configFile = POOL_DIR.resolve(".config." + skillName + ".json");
             if (Files.exists(configFile)) {
@@ -644,7 +644,7 @@ public class SkillsController {
 
     @PutMapping("/pool/{skillName}/config")
     public ResponseEntity<Map<String, Object>> updatePoolSkillConfig(
-            @PathVariable String skillName,
+            @PathVariable("skillName") String skillName,
             @RequestBody Map<String, Object> body) {
         try {
             Path configFile = POOL_DIR.resolve(".config." + skillName + ".json");
@@ -661,7 +661,7 @@ public class SkillsController {
     }
 
     @DeleteMapping("/pool/{skillName}/config")
-    public ResponseEntity<Map<String, Object>> deletePoolSkillConfig(@PathVariable String skillName) {
+    public ResponseEntity<Map<String, Object>> deletePoolSkillConfig(@PathVariable("skillName") String skillName) {
         try {
             Path configFile = POOL_DIR.resolve(".config." + skillName + ".json");
             Files.deleteIfExists(configFile);
@@ -676,7 +676,7 @@ public class SkillsController {
 
     @PutMapping("/{skillName}/channels")
     public ResponseEntity<Map<String, Object>> updateSkillChannels(
-            @PathVariable String skillName,
+            @PathVariable("skillName") String skillName,
             @RequestBody List<String> channels) {
         return ResponseEntity.ok(Map.of("updated", true, "channels", channels));
     }
@@ -744,8 +744,8 @@ public class SkillsController {
 
     @GetMapping("/{skillName}/files/{source}/{*filePath}")
     public ResponseEntity<Map<String, Object>> loadSkillFile(
-            @PathVariable String skillName,
-            @PathVariable String source,
+            @PathVariable("skillName") String skillName,
+            @PathVariable("source") String source,
             @PathVariable("filePath") String filePath,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         try {

@@ -78,7 +78,7 @@ public class LocalModelsController {
     }
 
     @GetMapping("/server/{provider}")
-    public ResponseEntity<ServerStatus> checkServer(@PathVariable String provider) {
+    public ResponseEntity<ServerStatus> checkServer(@PathVariable("provider") String provider) {
         ServerStatus status = switch (provider.toLowerCase()) {
             case "ollama" -> checkOllamaServer();
             case "lmstudio", "lm-studio" -> checkLmStudioServer();
@@ -181,7 +181,7 @@ public class LocalModelsController {
 
     @PostMapping("/server/{provider}")
     public ResponseEntity<?> startServer(
-            @PathVariable String provider,
+            @PathVariable("provider") String provider,
             @RequestBody(required = false) Map<String, String> body) {
         String model = body != null ? body.get("model_id") : null;
 
@@ -197,7 +197,7 @@ public class LocalModelsController {
     }
 
     @DeleteMapping("/server/{provider}")
-    public ResponseEntity<?> stopServer(@PathVariable String provider) {
+    public ResponseEntity<?> stopServer(@PathVariable("provider") String provider) {
         return switch (provider.toLowerCase()) {
             case "ollama" -> stopOllamaServer();
             case "lmstudio", "lm-studio" -> stopLmStudioServer();
@@ -234,7 +234,7 @@ public class LocalModelsController {
     }
 
     @GetMapping("/models/{provider}")
-    public ResponseEntity<List<LocalModelInfo>> listProviderModels(@PathVariable String provider) {
+    public ResponseEntity<List<LocalModelInfo>> listProviderModels(@PathVariable("provider") String provider) {
         return switch (provider.toLowerCase()) {
             case "ollama" -> ResponseEntity.ok(listOllamaModels());
             case "lmstudio", "lm-studio" -> ResponseEntity.ok(listLmStudioModels());

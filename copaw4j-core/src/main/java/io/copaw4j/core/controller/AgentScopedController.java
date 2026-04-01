@@ -58,29 +58,36 @@ public class AgentScopedController {
 
     @GetMapping("/files/{mdName}")
     public ResponseEntity<?> readWorkingFile(
-        @PathVariable String mdName,
+        @PathVariable("mdName") String mdName,
         @RequestHeader(value = "X-Agent-Id", required = false) String agentId
-    ) throws Exception {
-        String effectiveAgentId = agentId != null ? agentId : "default";
-        Path workspaceDir = PathUtils.getAgentWorkspace(effectiveAgentId);
-        Path filePath = workspaceDir.resolve(mdName);
+    ) {
+        try {
+            String effectiveAgentId = agentId != null ? agentId : "default";
+            Path workspaceDir = PathUtils.getAgentWorkspace(effectiveAgentId);
+            Path filePath = workspaceDir.resolve(mdName);
+            log.info("readWorkingFile: agentId={}, mdName={}, filePath={}", effectiveAgentId, mdName, filePath);
 
-        // 安全检查：确保文件在 workspace 内
-        if (!filePath.normalize().startsWith(workspaceDir.normalize())) {
-            return ResponseEntity.status(403).body(Map.of("error", "Invalid file path"));
+            // 安全检查：确保文件在 workspace 内
+            if (!filePath.normalize().startsWith(workspaceDir.normalize())) {
+                return ResponseEntity.status(403).body(Map.of("error", "Invalid file path"));
+            }
+
+            if (!Files.exists(filePath)) {
+                return ResponseEntity.notFound().build();
+            }
+
+            String content = Files.readString(filePath);
+            log.info("readWorkingFile: success, content length={}", content.length());
+            return ResponseEntity.ok(Map.of("content", content, "name", mdName));
+        } catch (Exception e) {
+            log.error("readWorkingFile error: {}", e.getMessage(), e);
+            return ResponseEntity.internalServerError().body(Map.of("error", e.getMessage()));
         }
-
-        if (!Files.exists(filePath)) {
-            return ResponseEntity.notFound().build();
-        }
-
-        String content = Files.readString(filePath);
-        return ResponseEntity.ok(Map.of("content", content, "name", mdName));
     }
 
     @PutMapping("/files/{mdName}")
     public ResponseEntity<?> writeWorkingFile(
-        @PathVariable String mdName,
+        @PathVariable("mdName") String mdName,
         @RequestBody Map<String, String> body,
         @RequestHeader(value = "X-Agent-Id", required = false) String agentId
     ) throws Exception {

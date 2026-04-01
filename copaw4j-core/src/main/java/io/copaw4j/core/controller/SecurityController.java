@@ -183,7 +183,7 @@ public class SecurityController {
 
     @DeleteMapping("/skill-scanner/blocked-history/{index}")
     public ResponseEntity<Map<String, Boolean>> removeBlockedEntry(
-            @PathVariable int index,
+            @PathVariable("index") int index,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         String effectiveAgentId = agentId != null ? agentId : "default";
         List<BlockedSkillRecord> history = loadBlockedHistory(effectiveAgentId);
@@ -213,7 +213,7 @@ public class SecurityController {
 
     @DeleteMapping("/skill-scanner/whitelist/{skillName}")
     public ResponseEntity<Map<String, Object>> removeFromWhitelist(
-            @PathVariable String skillName,
+            @PathVariable("skillName") String skillName,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         String effectiveAgentId = agentId != null ? agentId : "default";
         SkillScannerConfig config = loadSkillScanner(effectiveAgentId);

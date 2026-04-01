@@ -11,7 +11,7 @@ import java.nio.file.Paths;
 public class FilesController {
 
     @GetMapping("/preview/{filepath:path}")
-    public ResponseEntity<FileSystemResource> previewFile(@PathVariable String filepath) {
+    public ResponseEntity<FileSystemResource> previewFile(@PathVariable("filepath") String filepath) {
         Path path = Paths.get("/" + filepath).normalize();
         if (!path.toFile().isFile()) {
             return ResponseEntity.notFound().build();

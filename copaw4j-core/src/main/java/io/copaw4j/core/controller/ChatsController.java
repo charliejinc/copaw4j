@@ -74,7 +74,7 @@ public class ChatsController {
 
     @GetMapping("/{chatId}")
     public ResponseEntity<?> getChat(
-            @PathVariable String chatId,
+            @PathVariable("chatId") String chatId,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         try {
             String effectiveAgentId = agentId != null ? agentId : "default";
@@ -121,7 +121,7 @@ public class ChatsController {
 
     @PutMapping("/{chatId}")
     public ResponseEntity<?> updateChat(
-            @PathVariable String chatId,
+            @PathVariable("chatId") String chatId,
             @RequestBody Map<String, Object> updates,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         String effectiveAgentId = agentId != null ? agentId : "default";
@@ -152,7 +152,7 @@ public class ChatsController {
 
     @DeleteMapping("/{chatId}")
     public ResponseEntity<?> deleteChat(
-            @PathVariable String chatId,
+            @PathVariable("chatId") String chatId,
             @RequestHeader(value = "X-Agent-Id", required = false) String agentId) {
         String effectiveAgentId = agentId != null ? agentId : "default";
         List<ChatSpec> chats = loadChats(effectiveAgentId);

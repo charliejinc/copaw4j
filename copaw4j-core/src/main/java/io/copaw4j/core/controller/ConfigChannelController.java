@@ -65,7 +65,7 @@ public class ConfigChannelController {
     }
 
     @GetMapping("/channels/{channelName}")
-    public ResponseEntity<?> getChannel(@PathVariable String channelName) {
+    public ResponseEntity<?> getChannel(@PathVariable("channelName") String channelName) {
         Map<String, Object> channels = loadChannels();
         Object channel = channels.get(channelName);
         if (channel == null) {
@@ -76,7 +76,7 @@ public class ConfigChannelController {
 
     @PutMapping("/channels/{channelName}")
     public ResponseEntity<Map<String, Object>> updateChannel(
-            @PathVariable String channelName,
+            @PathVariable("channelName") String channelName,
             @RequestBody Map<String, Object> body) {
         Map<String, Object> channels = loadChannels();
         channels.put(channelName, body);
@@ -85,7 +85,7 @@ public class ConfigChannelController {
     }
 
     @DeleteMapping("/channels/{channelName}")
-    public ResponseEntity<Map<String, Object>> deleteChannel(@PathVariable String channelName) {
+    public ResponseEntity<Map<String, Object>> deleteChannel(@PathVariable("channelName") String channelName) {
         Map<String, Object> channels = loadChannels();
         channels.remove(channelName);
         saveChannels(channels);

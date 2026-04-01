@@ -60,7 +60,7 @@ public class EnvsController {
     }
 
     @DeleteMapping("/{key}")
-    public ResponseEntity<List<EnvVar>> deleteEnv(@PathVariable String key) {
+    public ResponseEntity<List<EnvVar>> deleteEnv(@PathVariable("key") String key) {
         Map<String, String> envs = loadEnvs();
         if (!envs.containsKey(key)) {
             return ResponseEntity.notFound().build();

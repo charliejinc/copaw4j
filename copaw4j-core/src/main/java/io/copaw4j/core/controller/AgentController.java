@@ -31,7 +31,7 @@ public class AgentController {
     }
 
     @GetMapping("/{agentId}")
-    public ResponseEntity<?> getAgent(@PathVariable String agentId) {
+    public ResponseEntity<?> getAgent(@PathVariable("agentId") String agentId) {
         try {
             var config = agentService.loadAgentConfig(agentId);
             return ResponseEntity.ok(config);
@@ -57,7 +57,7 @@ public class AgentController {
     }
 
     @DeleteMapping("/{agentId}")
-    public ResponseEntity<?> deleteAgent(@PathVariable String agentId) {
+    public ResponseEntity<?> deleteAgent(@PathVariable("agentId") String agentId) {
         if ("default".equals(agentId)) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("detail", "Cannot delete the default agent"));
