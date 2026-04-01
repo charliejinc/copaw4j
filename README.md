@@ -1,57 +1,90 @@
 # CoPaw4J
 
-CoPaw for Java - AI Agent Platform with AgentScope-Java
+AI Agent Platform built on Spring Boot 3.3 and AgentScope-Java (ReAct Agent).
 
-## 项目结构
+[English](./README.md) | [中文](./READMEzh.md)
+
+## Features
+
+- **Multi-Channel Messaging**: Telegram, Discord, DingTalk, Feishu, Console
+- **Multi-LLM Provider**: OpenAI, DashScope, Gemini, Anthropic, Ollama, DeepSeek, GLM
+- **Skill System**: Extensible skill framework for agent capabilities
+- **Cron Jobs**: Scheduled task execution
+- **MCP Support**: Model Context Protocol client integration
+- **SSE Streaming**: Real-time streaming responses
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| Backend | Spring Boot 3.3, Java 17+ |
+| Agent Engine | AgentScope-Java (ReAct Agent) |
+| Frontend | React 18, Ant Design, Zustand, Vite |
+| Build | Maven |
+
+## Project Structure
 
 ```
 copaw4j/
-├── copaw4j-parent/           # 父 POM
-├── copaw4j-core/             # 核心业务逻辑
-├── copaw4j-starter/          # Spring Boot 启动器
-├── copaw4j-console/         # 前端 UI (React + Ant Design)
-└── SPEC.md                   # 设计文档
+├── pom.xml                      # Parent POM
+├── copaw4j-core/                # Core business logic (Spring Boot library)
+│   └── src/main/java/io/copaw4j/core/
+│       ├── agent/               # AgentFactory, AgentRegistry
+│       ├── channel/             # Channel implementations
+│       ├── controller/           # REST Controllers (14 routes)
+│       ├── service/             # Business services
+│       └── model/dto/           # Domain models
+├── copaw4j-starter/             # Spring Boot application entry point
+└── copaw4j-console/            # React SPA frontend
 ```
 
-## 快速开始
+## Quick Start
 
-### 1. 安装前端依赖
-
-```bash
-cd copaw4j-console
-npm install
-```
-
-### 2. 配置环境变量
-
-创建 `copaw4j-console/.env` 文件:
-
-```env
-VITE_API_BASE_URL=
-TOKEN=
-```
-
-### 3. 启动后端 (开发模式)
+### Backend
 
 ```bash
 cd copaw4j-starter
 mvn spring-boot:run
 ```
 
-后端将在 http://localhost:8080 启动。
+Backend runs on **http://localhost:8888**
 
-### 4. 启动前端 (开发模式)
+### Frontend
 
 ```bash
 cd copaw4j-console
+npm install
 npm run dev
 ```
 
-前端将在 http://localhost:5173 启动，自动代理 API 请求到后端。
+Frontend runs on **http://localhost:3001** (proxies API to :8888)
 
-### 5. 配置 LLM
+### Production Build
 
-在 `copaw4j-starter/src/main/resources/application.yml` 中配置:
+```bash
+# Backend
+cd copaw4j-starter
+mvn package -DskipTests
+
+# Frontend
+cd copaw4j-console
+npm run build
+```
+
+## Configuration
+
+### Environment Variables
+
+Create `copaw4j-console/.env`:
+
+```env
+VITE_API_BASE_URL=
+TOKEN=
+```
+
+### LLM Providers
+
+Configure in `copaw4j-starter/src/main/resources/application.yml`:
 
 ```yaml
 agentscope:
@@ -63,41 +96,53 @@ agentscope:
     api-key: ${OPENAI_API_KEY:}
     model-name: gpt-4o-mini
     stream: true
-
-  # 或者使用 DashScope (阿里云 Qwen)
-  # dashscope:
-  #   enabled: true
-  #   api-key: ${DASHSCOPE_API_KEY:}
-  #   model-name: qwen-plus
 ```
 
-## 支持的 LLM Provider
+## Supported LLM Providers
 
-- **OpenAI**: GPT-4, GPT-4o-mini 等
-- **DashScope**: Qwen 通义千问
-- **Google Gemini**: Gemini 模型
-- **Anthropic**: Claude 模型
-- **Ollama**: 本地模型
-- **DeepSeek**: DeepSeek 模型
-- **GLM**: 智谱 GLM 模型
+| Provider | Models |
+|----------|--------|
+| OpenAI | GPT-4, GPT-4o, GPT-4o-mini |
+| DashScope | Qwen (qwen-plus, qwen-max, etc.) |
+| Gemini | Gemini Pro, Gemini Flash |
+| Anthropic | Claude 3.5 Sonnet, Claude 3 Opus |
+| Ollama | Local models (llama3, qwen2, etc.) |
+| DeepSeek | DeepSeek Chat, DeepSeek Coder |
+| GLM | GLM-4, GLM-4V |
 
-## API 端点
+## API Endpoints
 
-| 端点 | 方法 | 说明 |
-|------|------|------|
-| `/api/v1/agents` | GET | 获取所有 Agent |
-| `/api/v1/agents` | POST | 创建新 Agent |
-| `/api/v1/console/chat` | POST | SSE 流式对话 |
-| `/api/v1/console/chat/stop` | POST | 停止对话 |
-| `/api/v1/channels` | GET | 获取渠道配置 |
-| `/api/v1/skills` | GET | 获取 Skills |
-| `/api/v1/cron/jobs` | GET | 获取定时任务 |
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/v1/agents` | GET | List all agents |
+| `/api/v1/agents` | POST | Create agent |
+| `/api/v1/console/chat` | POST | SSE streaming chat |
+| `/api/v1/channels` | GET | Channel configuration |
+| `/api/v1/skills` | GET | Skills list |
+| `/api/v1/cron/jobs` | GET | Cron jobs |
 
-## 技术栈
+## Architecture
 
-- **后端**: Spring Boot 3.3, AgentScope-Java, Java 17+
-- **前端**: React 18, Ant Design, Zustand, Vite
-- **Agent 引擎**: AgentScope-Java (ReAct Agent)
+```
+┌─────────────────────────────────────────────┐
+│           copaw4j-console (React)          │
+│         Ant Design + Zustand + i18n         │
+└──────────────────┬──────────────────────────┘
+                   │ REST / SSE
+┌──────────────────▼──────────────────────────┐
+│            copaw4j-starter                   │
+│         Spring Boot 3.3 Entry                │
+└──────────────────┬──────────────────────────┘
+                   │
+┌──────────────────▼──────────────────────────┐
+│             copaw4j-core                    │
+├─────────────────────────────────────────────┤
+│  Controllers │ Services │ Agent Engine     │
+├─────────────────────────────────────────────┤
+│         Channel Adapters                    │
+│  Telegram │ Discord │ DingTalk │ Feishu    │
+└─────────────────────────────────────────────┘
+```
 
 ## License
 
