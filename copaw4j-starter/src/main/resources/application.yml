@@ -1,0 +1,23 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: copaw4j
+
+# Disable default agentscope auto-configuration (we use our own ModelProviderService)
+agentscope:
+  agent:
+    enabled: false
+
+# CoPaw4J Configuration
+copaw4j:
+  config-dir: ${USER_HOME}/.copaw4j
+  workspace-dir: ${USER_HOME}/.copaw4j/workspaces
+
+# Logging
+logging:
+  level:
+    io.copaw4j: INFO
+    org.springframework.web: DEBUG
+    org.springframework.web.servlet.mvc.method.annotation: DEBUG

@@ -1,0 +1,10 @@
+server:
+  port: 8088
+
+copaw4j:
+  home: ${user.home}/.copaw4j
+  workspace-dir: workspaces
+
+logging:
+  level:
+    io.copaw4j: INFO
